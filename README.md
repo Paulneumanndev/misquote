@@ -1,6 +1,6 @@
 # misquote
 
-[![tests](https://github.com/Paulneumanndev/misquote/actions/workflows/tests.yml/badge.svg)](https://github.com/Paulneumanndev/misquote/actions/workflows/tests.yml) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-green) ![No dependencies](https://img.shields.io/badge/dependencies-none-lightgrey)
+[![PyPI](https://img.shields.io/pypi/v/misquote)](https://pypi.org/project/misquote/) [![tests](https://github.com/Paulneumanndev/misquote/actions/workflows/tests.yml/badge.svg)](https://github.com/Paulneumanndev/misquote/actions/workflows/tests.yml) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-green) ![No dependencies](https://img.shields.io/badge/dependencies-none-lightgrey)
 
 Catch invented and altered quotes. `misquote` finds every quotation in a text and checks it, word for word, against the source documents: an interview transcript, a report, the pages a RAG system retrieved.
 
