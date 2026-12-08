@@ -2,4 +2,4 @@
 from .core import Quote, Report, Result, check, extract
 
 __all__ = ["Quote", "Report", "Result", "check", "extract"]
-__version__ = "0.1.0"
+__version__ = "0.1.1"
