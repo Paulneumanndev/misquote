@@ -1,0 +1,2 @@
+{"id": "a1", "model": "model-a", "output": "The mayor said: \"We will not raise the water tariff this year.\"", "sources": ["source.txt"]}
+{"id": "b1", "model": "model-b", "output": "The mayor said: \"We will not raise water prices this year.\"", "sources": ["source.txt"]}

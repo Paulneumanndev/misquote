@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "misquote"
+version = "0.1.0"
+description = "Catch invented and altered quotes in LLM output and articles: checks every quotation against the source text. CLI, CI check and eval."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Paul Neumann" }]
+keywords = ["llm", "hallucination", "evaluation", "eval", "fact-checking", "quotes", "citation", "grounding", "rag", "journalism", "verification", "ai-safety"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Text Processing :: Linguistic",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Intended Audience :: Developers",
+  "Environment :: Console",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Paulneumanndev/misquote"
+Source = "https://github.com/Paulneumanndev/misquote"
+Issues = "https://github.com/Paulneumanndev/misquote/issues"
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+misquote = "misquote.cli:main"
+
+[tool.setuptools]
+packages = ["misquote"]

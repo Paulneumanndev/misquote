@@ -1,0 +1,37 @@
+name: misquote
+description: Fail the build when a text quotes its sources wrongly. Checks every quotation against the source files.
+branding:
+  icon: check-square
+  color: green
+inputs:
+  draft:
+    description: File whose quotes are checked
+    required: true
+  sources:
+    description: Source files or URLs, one per line
+    required: true
+  fail-on:
+    description: altered (default, fails on altered or missing quotes), missing, or none
+    default: altered
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      env:
+        DRAFT: ${{ inputs.draft }}
+        SOURCES: ${{ inputs.sources }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        pip install --quiet "${{ github.action_path }}"
+        args=()
+        while IFS= read -r s; do [ -n "$s" ] && args+=(-s "$s"); done <<< "$SOURCES"
+        set +e
+        misquote check "$DRAFT" "${args[@]}" --fail-on "$FAIL_ON" -f markdown > misquote.md
+        code=$?
+        set -e
+        cat misquote.md >> "$GITHUB_STEP_SUMMARY"
+        cat misquote.md
+        exit $code
