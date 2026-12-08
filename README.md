@@ -113,6 +113,7 @@ Fail a pull request when a document misquotes its sources. The results land in t
 - It checks against the sources you give it. A quote from a document you did not pass in shows up as not found.
 - Translated quotes cannot match the original-language source.
 - Very short quotes are skipped by design.
+- Figures are not checked here; [numcheck](https://github.com/Paulneumanndev/numcheck) does the same for numbers, amounts and percentages.
 
 ## Tests
 
