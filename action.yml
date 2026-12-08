@@ -1,4 +1,4 @@
-name: misquote
+name: misquote quote check
 description: Fail the build when a text quotes its sources wrongly. Checks every quotation against the source files.
 branding:
   icon: check-square
