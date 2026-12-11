@@ -1,5 +1,5 @@
 name: misquote quote check
-description: Fail the build when a text quotes its sources wrongly. Checks every quotation against the source files.
+description: Fail the build when a text misquotes its sources, credits a quote to the wrong speaker, or links to pages that do not say what it claims.
 branding:
   icon: check-square
   color: green
@@ -8,11 +8,17 @@ inputs:
     description: File whose quotes are checked
     required: true
   sources:
-    description: Source files or URLs, one per line
-    required: true
+    description: Source files or URLs, one per line (not needed for command cite)
+    default: ""
+  command:
+    description: check (quotes against the sources, default) or cite (each linked page against the sentence that links to it)
+    default: check
+  names:
+    description: "true to also check names and titles against the sources (command check)"
+    default: "false"
   fail-on:
-    description: altered (default, fails on altered or missing quotes), missing, or none
-    default: altered
+    description: "check: altered (default), missing or none. cite: partly (default), unsupported or none"
+    default: ""
 runs:
   using: composite
   steps:
@@ -24,12 +30,21 @@ runs:
         DRAFT: ${{ inputs.draft }}
         SOURCES: ${{ inputs.sources }}
         FAIL_ON: ${{ inputs.fail-on }}
+        COMMAND: ${{ inputs.command }}
+        NAMES: ${{ inputs.names }}
       run: |
-        pip install --quiet "${{ github.action_path }}"
+        pip install --quiet "${{ github.action_path }}[cite]"
         args=()
-        while IFS= read -r s; do [ -n "$s" ] && args+=(-s "$s"); done <<< "$SOURCES"
+        if [ "$COMMAND" = "cite" ]; then
+          [ -n "$FAIL_ON" ] && args+=(--fail-on "$FAIL_ON")
+        else
+          COMMAND=check
+          while IFS= read -r s; do [ -n "$s" ] && args+=(-s "$s"); done <<< "$SOURCES"
+          [ -n "$FAIL_ON" ] && args+=(--fail-on "$FAIL_ON")
+          [ "$NAMES" = "true" ] && args+=(--names)
+        fi
         set +e
-        misquote check "$DRAFT" "${args[@]}" --fail-on "$FAIL_ON" -f markdown > misquote.md
+        misquote "$COMMAND" "$DRAFT" "${args[@]}" -f markdown > misquote.md
         code=$?
         set -e
         cat misquote.md >> "$GITHUB_STEP_SUMMARY"

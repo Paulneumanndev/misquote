@@ -27,7 +27,7 @@ def _source(entry: str, base: Path) -> tuple[str, str]:
 
 def run(path: str, min_words: int = core.MIN_WORDS) -> dict:
     base = Path(path).parent
-    per_model: dict[str, dict[str, int]] = defaultdict(lambda: {"outputs": 0, "quotes": 0, **{s: 0 for s in core.STATES}})
+    per_model: dict[str, dict[str, int]] = defaultdict(lambda: {"outputs": 0, "quotes": 0, **{s: 0 for s in core.STATES}, "misattributed": 0})
     rows = []
     for n, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip():

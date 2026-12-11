@@ -40,6 +40,8 @@ _SINGLE = str.maketrans({"‘": "'", "’": "'", "´": "'", "`": "'", "‚": "'"
 class Quote:
     text: str
     line: int
+    start: int = -1  # character offsets of the quote in the text, marks included
+    end: int = -1
 
 
 @dataclass
@@ -51,6 +53,9 @@ class Result:
     similarity: float = 0.0
     closest: str = ""
     changes: list[str] = field(default_factory=list)
+    credited_to: str | None = None  # who the text says spoke the quote
+    said_by: str | None = None      # speaker of the matching passage in a transcript
+    attribution: str | None = None  # "ok", "wrong", or None when it cannot be checked
 
 
 @dataclass
@@ -62,15 +67,24 @@ class Report:
 
     @property
     def summary(self) -> dict[str, int]:
-        return {"quotes": len(self.results), **{s: self.count(s) for s in STATES}}
+        return {"quotes": len(self.results), **{s: self.count(s) for s in STATES},
+                "misattributed": sum(r.attribution == "wrong" for r in self.results)}
 
     def failed(self, fail_on: str = "altered") -> bool:
         """fail_on: 'altered' fails on altered or missing, 'missing' only on missing, 'none' never."""
         bad = {"altered": ("altered", "missing"), "missing": ("missing",), "none": ()}[fail_on]
-        return any(r.state in bad for r in self.results)
+        return any(r.state in bad or (fail_on != "none" and r.attribution == "wrong") for r in self.results)
 
     def to_dict(self) -> dict:
         return {"summary": self.summary, "results": [asdict(r) for r in self.results]}
+
+
+_HYPHEN_BREAK = re.compile(r"(\w)-[ \t]*\r?\n\s*(?=[a-zäöüßà-ÿ])")
+
+
+def dehyphenate(text: str) -> str:
+    """Join words split at a line end, as in text extracted from PDFs: "pipe-\\nline" -> "pipeline"."""
+    return _HYPHEN_BREAK.sub(r"\1", text)
 
 
 def _plain(text: str) -> str:
@@ -87,7 +101,7 @@ def extract(text: str, min_words: int = MIN_WORDS) -> list[Quote]:
     for m in _QUOTE_RE.finditer(text):
         inner = next(g for g in m.groups() if g is not None)
         if len(words(inner)) >= min_words:
-            found.append(Quote(inner.strip(), text.count("\n", 0, m.start()) + 1))
+            found.append(Quote(inner.strip(), text.count("\n", 0, m.start()) + 1, m.start(), m.end()))
     block, start = [], 0
     for i, line in enumerate(text.splitlines() + [""], 1):
         if line.lstrip().startswith(">"):
@@ -111,14 +125,23 @@ class Source:
     words: list[str]
     plain: str
     index: dict[str, list[int]]  # word -> positions
+    speakers: list[str | None] | None = None  # speaker of each word, for transcripts with speaker labels
 
     @classmethod
     def of(cls, text: str) -> "Source":
-        ws = words(text)
+        from .attribution import speaker_turns
+        text = dehyphenate(text)
+        ws: list[str] = []
+        speakers: list[str | None] = []
+        turns = speaker_turns(text)
+        for speaker, chunk in turns or [(None, text)]:
+            w = words(chunk)
+            ws.extend(w)
+            speakers.extend([speaker] * len(w))
         index: dict[str, list[int]] = {}
         for i, w in enumerate(ws):
             index.setdefault(w, []).append(i)
-        return cls(ws, _plain(text), index)
+        return cls(ws, _plain(text), index, speakers if turns else None)
 
 
 def _find(needle: list[str], src: Source, start: int = 0) -> int:
@@ -177,23 +200,26 @@ def check_quote(quote: Quote, sources: dict[str, "Source | str"]) -> Result:
         if isinstance(src, str):
             src = Source.of(src)
         hay, plain_src = src.words, src.plain
-        pos, ok = 0, True
+        pos, ok, first = 0, True, -1
         for seg in segs:
             i = _find(seg, src, pos)
             if i < 0:
                 ok = False
                 break
+            first = i if first < 0 else first
             pos = i + len(seg)
         if ok:
             # A capital at the start of a quote may be lowered to fit the sentence, and vice versa.
             state = "exact" if all(p in plain_src or p[:1].swapcase() + p[1:] in plain_src for p in plain_q) else "normalized"
-            return Result(quote.text, quote.line, state, name, 1.0)
+            return Result(quote.text, quote.line, state, name, 1.0,
+                          said_by=src.speakers[first] if src.speakers else None)
         # Near match: compare the quote as a whole (gaps removed) with the best window.
         flat = [w for s in segs for w in s]
         r, a, b = _closest(flat, src)
         if r > best.similarity:
             best = Result(quote.text, quote.line, "missing", name, round(r, 3),
-                          " ".join(hay[a:b]), _changes(hay[a:b], flat))
+                          " ".join(hay[a:b]), _changes(hay[a:b], flat),
+                          said_by=src.speakers[a] if src.speakers and a < len(src.speakers) else None)
     if best.similarity >= ALTERED_AT:
         best.state = "altered"
     else:
@@ -205,5 +231,11 @@ def check_quote(quote: Quote, sources: dict[str, "Source | str"]) -> Result:
 
 def check(text: str, sources: dict[str, str], min_words: int = MIN_WORDS) -> Report:
     """Check every quotation in text against sources ({name: text})."""
+    from .attribution import attribute
     prepared = {name: Source.of(t) for name, t in sources.items()}
-    return Report([check_quote(q, prepared) for q in extract(text, min_words)])
+    results = []
+    for q in extract(text, min_words):
+        r = check_quote(q, prepared)
+        attribute(r, q, text)
+        results.append(r)
+    return Report(results)

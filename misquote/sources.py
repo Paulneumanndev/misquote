@@ -7,7 +7,7 @@ import ssl
 import urllib.request
 from pathlib import Path
 
-USER_AGENT = "misquote/0.1 (+https://github.com/Paulneumanndev/misquote)"
+USER_AGENT = "misquote/0.2 (+https://github.com/Paulneumanndev/misquote)"
 MAX_BYTES = 5_000_000
 
 
