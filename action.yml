@@ -1,5 +1,5 @@
 name: misquote quote check
-description: Fail the build when a text misquotes its sources, credits a quote to the wrong speaker, or links to pages that do not say what it claims.
+description: Fail the build when a text misquotes its sources, credits the wrong speaker, or cites pages that don't back it.
 branding:
   icon: check-square
   color: green
