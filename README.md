@@ -175,7 +175,8 @@ Fail a pull request when a document misquotes its sources. The results land in t
 - Translated quotes cannot match the original-language source.
 - Very short quotes are skipped by design.
 - Figures are not checked here; [numcheck](https://github.com/Paulneumanndev/numcheck) does the same for numbers, amounts and percentages.
-- To see which facts changed between two versions of your own text (an AI edit, a correction), use [factdiff](https://github.com/Paulneumanndev/factdiff).
+- To see which facts changed between two versions of your own text (an AI edit, a correction), use [factdiff](https://github.com/Paulneumanndev/factdiff). For weekdays, ages and dates, [datecheck](https://github.com/Paulneumanndev/datecheck).
+- To let an AI assistant run these checks on its own draft, use the MCP server [factcheck-mcp](https://github.com/Paulneumanndev/factcheck-mcp).
 
 ## Tests
 
