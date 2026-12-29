@@ -13,7 +13,9 @@ _LABEL = re.compile(
 _NOT_SPEAKERS = {"note", "source", "sources", "update", "correction", "editor's note", "tags", "date",
                  "anmerkung", "quelle", "hinweis", "korrektur", "stand", "http", "https"}
 
-_NAME = r"(?:[A-ZÄÖÜ][\w'’\-]*\.?\s+){0,3}[A-ZÄÖÜ][\w'’\-]+"
+# A full stop inside a name only after an initial or a title, so "said Weber. Some" ends at Weber.
+_NAME = (r"(?:(?:[A-ZÄÖÜ]\.|(?:Dr|Prof|Mr|Mrs|Ms|Sen|Rep|Gov|Gen|St)\.|[A-ZÄÖÜ][\w'’\-]*)\s+){0,3}"
+         r"[A-ZÄÖÜ][\w'’\-]+")
 _VERB = (r"(?:said|says|told|added|explained|stated|warned|argued|insisted|wrote|replied|recalled|noted|"
          r"sagte|sagt|erklärte|erklärt|betonte|betont|meinte|meint|schrieb|warnte|ergänzte|fügte|so)")
 _AFTER = [re.compile(rf"^{_VERB}\s+(?P<name>{_NAME})"), re.compile(rf"^(?P<name>{_NAME})\s+{_VERB}\b")]

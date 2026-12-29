@@ -126,3 +126,18 @@ def test_umlaut_spelling_and_other_person():
 def test_possessive_is_not_a_spelling():
     src = "Chancellor Olaf Scholz said the plan stands."
     assert check_names("Olaf Scholz's plan stands, Scholz said.", {"s": src}).issues == []
+
+
+def test_name_stops_at_the_end_of_the_sentence():
+    from misquote.attribution import credited
+    from misquote.core import extract
+    for text, want in (('"How many jobs are at stake?" said Weber. Some 2,900 jobs are at risk.', "Weber"),
+                       ('"How many jobs are at stake?" said Dr. J. Weber. Some are not.', "Dr. J. Weber")):
+        q = extract(text)[0]
+        assert credited(text, q.start, q.end) == want
+
+
+def test_dropped_word_does_not_cut_off_the_passage():
+    r = check('"We will close the mine before the workers have new contracts," she said.',
+              {"s": "Hello. We will not close the mine before the workers have new contracts. Thank you all."}).results[0]
+    assert r.state == "altered" and r.changes == ['dropped "not"']

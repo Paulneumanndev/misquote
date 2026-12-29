@@ -174,6 +174,13 @@ def _closest(needle: list[str], src: Source) -> tuple[float, int, int]:
             r = sm.ratio()
             if r > best[0]:
                 best = (r, s, s + len(window))
+    # Fit the edges: a dropped word makes the source passage a little longer than the quote.
+    _, s0, e0 = best
+    for s in range(max(0, s0 - 3), s0 + 4):
+        for e in range(max(s + 1, e0 - 3), min(len(hay), e0 + 3) + 1):
+            sm.set_seq1(hay[s:e])
+            if sm.quick_ratio() > best[0] and (r := sm.ratio()) > best[0]:
+                best = (r, s, e)
     return best
 
 

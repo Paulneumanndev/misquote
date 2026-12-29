@@ -152,7 +152,7 @@ misquote eval runs.jsonl
 Fail a pull request when a document misquotes its sources. The results land in the job summary.
 
 ```yaml
-- uses: Paulneumanndev/misquote@v0.2.0
+- uses: Paulneumanndev/misquote@v0.2.1
   with:
     draft: content/article.md
     sources: |
@@ -160,7 +160,7 @@ Fail a pull request when a document misquotes its sources. The results land in t
       https://example.org/report.html
     names: true
 
-- uses: Paulneumanndev/misquote@v0.2.0   # check every link in the article
+- uses: Paulneumanndev/misquote@v0.2.1   # check every link in the article
   with:
     draft: content/article.md
     command: cite

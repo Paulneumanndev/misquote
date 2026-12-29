@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "misquote"
-version = "0.2.0"
+version = "0.2.1"
 description = "Catch invented, altered and misattributed quotes in LLM output and articles, check names and titles, and test whether linked sources say what the text claims. CLI, CI check and eval."
 readme = "README.md"
 license = "MIT"
